@@ -20,7 +20,7 @@
 
 ## Live demos
 
-Every component in the docs is interactive — open a page, tweak the preview, and copy the source. Here are a few highlights:
+Every component in the docs is interactive, open a page, tweak the preview, and copy the source code. Here are a few highlights:
 
 <p align="center">
   <a href="https://ui.selemon.dev/content/components/animated-beam.html"><strong>Animated Beam</strong></a>
