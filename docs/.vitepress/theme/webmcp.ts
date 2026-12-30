@@ -3,17 +3,27 @@
  * https://webmachinelearning.github.io/webmcp/
  * https://developer.chrome.com/blog/webmcp-epp
  *
- * This script provides tools to AI agents via the navigator.modelContext API
+ * This script provides tools to AI agents via the document.modelContext API
+ * (navigator.modelContext in older polyfills)
  */
 
-// Extend Navigator interface to include modelContext
+// Chrome exposes registerTool on document.modelContext; older polyfills use
+// provideContext on navigator.modelContext.
+interface ModelContext {
+  registerTool?: (tool: WebMCPTool, options?: { signal?: AbortSignal }) => void;
+  provideContext?: (context: WebMCPContext) => void;
+}
+
 declare global {
+  interface Document {
+    modelContext?: ModelContext;
+  }
   interface Navigator {
-    modelContext?: {
-      provideContext: (context: WebMCPContext) => void;
-    };
+    modelContext?: ModelContext;
   }
 }
+
+let registration: AbortController | undefined;
 
 interface WebMCPContext {
   tools: WebMCPTool[];
@@ -37,7 +47,9 @@ interface WebMCPTool {
 
 function initWebMCP() {
   // Check if WebMCP API is available
-  if (typeof window === "undefined" || !navigator.modelContext) {
+  const modelContext =
+    typeof window === "undefined" ? undefined : document.modelContext ?? navigator.modelContext;
+  if (!modelContext) {
     console.warn("WebMCP API not available in this browser");
     return;
   }
@@ -169,14 +181,23 @@ function initWebMCP() {
 
   // Provide context to AI agents
   try {
-    navigator.modelContext?.provideContext({
-      tools,
-      metadata: {
-        name: "Spark UI Documentation",
-        description: "Animated components library for Vue.js",
-        version: "0.0.2",
-      },
-    });
+    if (modelContext.registerTool) {
+      // registerTool throws on a name that is already registered, so drop the old ones first.
+      registration?.abort();
+      registration = new AbortController();
+      for (const tool of tools) {
+        modelContext.registerTool(tool, { signal: registration.signal });
+      }
+    } else {
+      modelContext.provideContext?.({
+        tools,
+        metadata: {
+          name: "Spark UI Documentation",
+          description: "Animated components library for Vue.js",
+          version: "0.0.2",
+        },
+      });
+    }
     console.warn("WebMCP tools registered successfully");
   } catch (error) {
     console.error("Failed to register WebMCP tools:", error);
