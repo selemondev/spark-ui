@@ -10,7 +10,7 @@
 // Chrome exposes registerTool on document.modelContext; older polyfills use
 // provideContext on navigator.modelContext.
 interface ModelContext {
-  registerTool?: (tool: WebMCPTool, options?: { signal?: AbortSignal }) => void;
+  registerTool?: (tool: WebMCPTool, options?: { signal?: AbortSignal }) => Promise<void> | void;
   provideContext?: (context: WebMCPContext) => void;
 }
 
@@ -182,12 +182,24 @@ function initWebMCP() {
   // Provide context to AI agents
   try {
     if (modelContext.registerTool) {
-      // registerTool throws on a name that is already registered, so drop the old ones first.
+      // registerTool fails on a name that is already registered, so drop the old ones first.
       registration?.abort();
-      registration = new AbortController();
-      for (const tool of tools) {
-        modelContext.registerTool(tool, { signal: registration.signal });
-      }
+      const controller = new AbortController();
+      registration = controller;
+      const registerTool = modelContext.registerTool.bind(modelContext);
+      // registerTool returns a promise. initWebMCP() runs twice on load, so the first call's
+      // registrations are aborted and reject; that is expected. On any other failure, undo
+      // this call's registrations rather than leave a partial set.
+      new Promise<unknown>((resolve) => {
+        resolve(Promise.all(tools.map((tool) => registerTool(tool, { signal: controller.signal }))));
+      })
+        .then(() => console.warn("WebMCP tools registered successfully"))
+        .catch((error) => {
+          if (controller.signal.aborted) return;
+          controller.abort();
+          console.error("Failed to register WebMCP tools:", error);
+        });
+      return;
     } else {
       modelContext.provideContext?.({
         tools,
