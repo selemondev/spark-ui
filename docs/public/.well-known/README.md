@@ -67,11 +67,9 @@ Link: </robots.txt>; rel="robots"
 
 ## WebMCP Integration
 
-The site also implements WebMCP (Web Machine Context Protocol) to expose tools directly to AI agents via the browser:
+The site registers four browser tools with `document.modelContext.registerTool()`. Older polyfills can provide `navigator.modelContext.provideContext()`.
 
-- `navigator.modelContext.provideContext()` API
-- Tools for finding components, learning how to copy them into a project, and navigating the docs
-- Client-side integration in `/docs/.vitepress/theme/webmcp.ts`
+Agents can search the same components shown in the docs menu, get a component's documentation link, learn how to copy its files into a project, or open its page. The integration lives in `docs/.vitepress/theme/webmcp.ts`.
 
 **Documentation:** https://webmachinelearning.github.io/webmcp/
 
