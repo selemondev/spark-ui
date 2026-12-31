@@ -15,6 +15,11 @@
           "href": "https://ui.selemon.dev/content/guide/getting-started/",
           "type": "text/html",
           "title": "Spark UI Documentation"
+        },
+        {
+          "href": "https://ui.selemon.dev/content/guide/getting-started/installation.html",
+          "type": "text/html",
+          "title": "Vue and Nuxt Project Setup"
         }
       ],
       "describedby": [
@@ -22,23 +27,6 @@
           "href": "https://ui.selemon.dev/",
           "type": "text/html",
           "title": "Spark UI - Animated Components for Vue"
-        }
-      ]
-    },
-    {
-      "anchor": "https://www.npmjs.com/package/@spark-ui/vue",
-      "item": [
-        {
-          "href": "https://www.npmjs.com/package/@spark-ui/vue",
-          "type": "application/json",
-          "title": "Spark UI NPM Package"
-        }
-      ],
-      "service-doc": [
-        {
-          "href": "https://ui.selemon.dev/content/guide/getting-started/installation",
-          "type": "text/html",
-          "title": "Installation Guide"
         }
       ]
     }

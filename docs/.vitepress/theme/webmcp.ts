@@ -122,17 +122,16 @@ function initWebMCP() {
     },
     {
       name: "getInstallationInstructions",
-      description: "Get installation instructions for Spark UI",
+      description: "Learn how to copy Spark UI components into a Vue or Nuxt project",
       inputSchema: {
         type: "object",
         properties: {},
       },
       execute: async () => {
         return {
-          packageManager: "pnpm, npm, or yarn",
-          command: "pnpm add @spark-ui/vue",
-          documentationUrl: "/content/guide/getting-started/installation",
-          message: "Install Spark UI using your preferred package manager",
+          documentationUrl: "/content/guide/getting-started/installation.html",
+          message:
+            "Follow the setup guide for shared dependencies. Copy the files from the component page's Installation section into your project, then add any dependencies and styles listed there.",
         };
       },
     },

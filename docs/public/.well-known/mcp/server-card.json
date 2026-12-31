@@ -24,7 +24,7 @@
     {
       "uri": "spark-ui://guide",
       "name": "Getting Started Guide",
-      "description": "Installation and setup instructions for Spark UI",
+      "description": "How to copy Spark UI components into a Vue or Nuxt project",
       "mimeType": "text/html"
     }
   ],
