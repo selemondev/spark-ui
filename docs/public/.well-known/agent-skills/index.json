@@ -37,8 +37,8 @@
     {
       "name": "installation",
       "type": "action",
-      "description": "Instructions for installing and setting up Spark UI",
-      "url": "https://ui.selemon.dev/content/guide/getting-started/installation"
+      "description": "Set up shared dependencies before copying components into a Vue or Nuxt project",
+      "url": "https://ui.selemon.dev/content/guide/getting-started/installation.html"
     },
     {
       "name": "markdown-negotiation",

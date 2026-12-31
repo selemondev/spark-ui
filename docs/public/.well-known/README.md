@@ -11,7 +11,7 @@ This directory contains resources for AI agent discovery and integration, follow
 **Content-Type:** `application/linkset+json`
 **Documentation:** https://www.rfc-editor.org/rfc/rfc9727
 
-Contains linkset describing the Spark UI documentation, GitHub repository, and NPM package information.
+The catalog links to the Spark UI documentation, Vue and Nuxt setup guide, and GitHub repository.
 
 ### `/mcp/server-card.json`
 
@@ -70,7 +70,7 @@ Link: </robots.txt>; rel="robots"
 The site also implements WebMCP (Web Machine Context Protocol) to expose tools directly to AI agents via the browser:
 
 - `navigator.modelContext.provideContext()` API
-- Tools for searching components, getting installation instructions, and navigating documentation
+- Tools for finding components, learning how to copy them into a project, and navigating the docs
 - Client-side integration in `/docs/.vitepress/theme/webmcp.ts`
 
 **Documentation:** https://webmachinelearning.github.io/webmcp/
