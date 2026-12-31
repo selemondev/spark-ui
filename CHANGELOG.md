@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.0.1
+
+[compare changes](https://github.com/selemondev/spark-ui/compare/v2.0.0...v2.0.1)
+
+### 🩹 Fixes
+
+- Register WebMCP tools on `document.modelContext`, handle asynchronous registration errors, and use the full component menu for search and navigation.
+- Give agents copyable Spark UI setup instructions and correct the links in the API catalog.
+- Preserve documentation links, response headers, and Markdown responses on Cloudflare Pages.
+- Remove the duplicate TypeScript dependency and limit the Vite override to the UnoCSS Vite plugin.
+
+### 🤖 CI
+
+- Publish the tested documentation build to Cloudflare Pages and verify the live homepage, setup guide, and API catalog against the build.
+
+### ❤️ Contributors
+
+- [@akshit9162](https://github.com/akshit9162) and [@selemondev](https://github.com/selemondev)
+
 ## v2.0.0
 
 [compare changes](https://github.com/selemondev/spark-ui/compare/v1.0.0...v2.0.0)
