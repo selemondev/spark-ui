@@ -3,17 +3,27 @@
  * https://webmachinelearning.github.io/webmcp/
  * https://developer.chrome.com/blog/webmcp-epp
  *
- * This script provides tools to AI agents via the navigator.modelContext API
+ * This script provides tools to AI agents via the document.modelContext API
+ * (navigator.modelContext in older polyfills)
  */
 
-// Extend Navigator interface to include modelContext
+// Chrome exposes registerTool on document.modelContext; older polyfills use
+// provideContext on navigator.modelContext.
+interface ModelContext {
+  registerTool?: (tool: WebMCPTool, options?: { signal?: AbortSignal }) => Promise<void> | void;
+  provideContext?: (context: WebMCPContext) => void;
+}
+
 declare global {
+  interface Document {
+    modelContext?: ModelContext;
+  }
   interface Navigator {
-    modelContext?: {
-      provideContext: (context: WebMCPContext) => void;
-    };
+    modelContext?: ModelContext;
   }
 }
+
+let registration: AbortController | undefined;
 
 interface WebMCPContext {
   tools: WebMCPTool[];
@@ -37,7 +47,9 @@ interface WebMCPTool {
 
 function initWebMCP() {
   // Check if WebMCP API is available
-  if (typeof window === "undefined" || !navigator.modelContext) {
+  const modelContext =
+    typeof window === "undefined" ? undefined : document.modelContext ?? navigator.modelContext;
+  if (!modelContext) {
     console.warn("WebMCP API not available in this browser");
     return;
   }
@@ -168,14 +180,35 @@ function initWebMCP() {
 
   // Provide context to AI agents
   try {
-    navigator.modelContext?.provideContext({
-      tools,
-      metadata: {
-        name: "Spark UI Documentation",
-        description: "Animated components library for Vue.js",
-        version: "0.0.2",
-      },
-    });
+    if (modelContext.registerTool) {
+      // registerTool fails on a name that is already registered, so drop the old ones first.
+      registration?.abort();
+      const controller = new AbortController();
+      registration = controller;
+      const registerTool = modelContext.registerTool.bind(modelContext);
+      // registerTool returns a promise. initWebMCP() runs twice on load, so the first call's
+      // registrations are aborted and reject; that is expected. On any other failure, undo
+      // this call's registrations rather than leave a partial set.
+      new Promise<unknown>((resolve) => {
+        resolve(Promise.all(tools.map((tool) => registerTool(tool, { signal: controller.signal }))));
+      })
+        .then(() => console.warn("WebMCP tools registered successfully"))
+        .catch((error) => {
+          if (controller.signal.aborted) return;
+          controller.abort();
+          console.error("Failed to register WebMCP tools:", error);
+        });
+      return;
+    } else {
+      modelContext.provideContext?.({
+        tools,
+        metadata: {
+          name: "Spark UI Documentation",
+          description: "Animated components library for Vue.js",
+          version: "0.0.2",
+        },
+      });
+    }
     console.warn("WebMCP tools registered successfully");
   } catch (error) {
     console.error("Failed to register WebMCP tools:", error);
