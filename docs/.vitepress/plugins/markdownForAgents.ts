@@ -9,7 +9,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
  * and serves the raw markdown source file with appropriate headers.
  *
  * During build: copies markdown source files to _markdown/ in the output
- * directory so Vercel middleware can serve them.
+ * directory for the production hosting adapters.
  */
 export function markdownForAgentsPlugin(): Plugin {
   const docsRoot = realpathSync(resolve(__dirname, "../.."));
