@@ -1,4 +1,4 @@
-import { defineConfig } from "vitepress";
+import { defineConfig, type HeadConfig } from "vitepress";
 import {
 	groupIconMdPlugin,
 	groupIconVitePlugin,
@@ -132,7 +132,9 @@ export default defineConfig({
 				rel: "stylesheet",
 			},
 		],
-		["script", { src: "/_vercel/insights/script.js", defer: "true" }],
+		...(process.env.VERCEL
+			? [["script", { src: "/_vercel/insights/script.js", defer: "true" }] as HeadConfig]
+			: []),
 	],
 	lastUpdated: true,
 	themeConfig: {
