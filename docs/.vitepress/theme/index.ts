@@ -18,13 +18,15 @@ export default {
   Layout: () => {
     return h(HomeLayout, null, {});
   },
-  enhanceApp({ app, router }: EnhanceAppContext) {
+  enhanceApp({ app, router, siteData }: EnhanceAppContext) {
     app.component("Demo", DemoBlock);
     app.use(MotionPlugin);
     if (typeof window === "undefined") return;
 
-    // Initialize WebMCP for AI agent integration
-    initWebMCP();
+    void initWebMCP(siteData.value.themeConfig.nav, async (url) => {
+      if (router.route.path !== url) await router.go(url);
+      return router.route.path === url && !router.route.data.isNotFound;
+    });
 
     watch(
       () => router.route.data.relativePath,
