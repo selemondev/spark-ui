@@ -67,6 +67,18 @@ The following is a list of commit types:
 
 - chore: Other commits not affecting source or test files directly.
 
+## Documentation deployments
+
+GitHub Actions checks each push to `dev` and runs the test suite on Linux, macOS, and
+Windows. Once all checks pass, it publishes the VitePress build to Cloudflare Pages. The deploy job
+compares the homepage, setup guide in HTML and Markdown, and API catalog at
+[ui.selemon.dev](https://ui.selemon.dev/) with the files in the build artifact.
+
+Production uses the `cloudflare-pages` GitHub environment. Keep `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN` there. When rotating the token, limit it to Cloudflare Pages edit
+access in the hosting account. Leave automatic Git builds off in Pages to avoid duplicate
+deployments.
+
 ## Releases
 
 Use a clean `dev` checkout with Node 22 and bun. Preview the next major release before making any changes:
