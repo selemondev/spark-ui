@@ -140,3 +140,7 @@ jobs:
         run: |
           test -s docs/.vitepress/dist/.well-known/api-catalog
           bunx wrangler@4.177.0 pages deploy docs/.vitepress/dist --project-name spark-ui --branch dev --commit-hash "$GITHUB_SHA"
+
+      - name: Verify the deployed build on ui.selemon.dev
+        if: steps.branch.outputs.sha == github.sha
+        run: node scripts/verify-pages.ts
