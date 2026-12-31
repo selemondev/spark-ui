@@ -42,6 +42,25 @@ jobs:
       - name: Build
         run: bun run build
 
+      - name: Check Cloudflare Pages assets and Functions
+        run: |
+          test -s docs/.vitepress/dist/index.html
+          test -s docs/.vitepress/dist/.well-known/api-catalog
+          test -s docs/.vitepress/dist/_markdown/index.md
+          test -s docs/.vitepress/dist/_headers
+          test -s docs/.vitepress/dist/_routes.json
+          bunx wrangler@4.177.0 pages functions build functions --outdir "$RUNNER_TEMP/pages-functions"
+
+      - name: Save the verified documentation
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && github.repository == 'selemondev/spark-ui'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: spark-ui-docs
+          path: docs/.vitepress/dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
   test:
     runs-on: ${{ matrix.os }}
 
@@ -74,3 +93,50 @@ jobs:
 
       - name: Build
         run: bun run build
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: [lint, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && github.repository == 'selemondev/spark-ui'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment:
+      name: cloudflare-pages
+      url: https://ui.selemon.dev
+    concurrency:
+      group: cloudflare-pages-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: spark-ui-docs
+          path: docs/.vitepress/dist
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Check for a newer dev commit
+        id: branch
+        run: |
+          latest=$(git ls-remote --exit-code origin refs/heads/dev)
+          echo "sha=${latest%%[[:space:]]*}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the current dev build
+        if: steps.branch.outputs.sha == github.sha
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -s docs/.vitepress/dist/.well-known/api-catalog
+          bunx wrangler@4.177.0 pages deploy docs/.vitepress/dist --project-name spark-ui --branch dev --commit-hash "$GITHUB_SHA"
